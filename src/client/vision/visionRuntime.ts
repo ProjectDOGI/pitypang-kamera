@@ -123,8 +123,8 @@ export interface VisionRuntime {
 }
 
 export const MODELS: Record<string, { url: string; inputSize: number }> = {
-  s_960: { url: '/models/s_960.tflite', inputSize: 960 },
-  s_1280: { url: '/models/s_1280.tflite', inputSize: 1280 },
+  s_960: { url: `${import.meta.env?.BASE_URL ?? '/'}models/s_960.tflite`, inputSize: 960 },
+  s_1280: { url: `${import.meta.env?.BASE_URL ?? '/'}models/s_1280.tflite`, inputSize: 1280 },
 };
 
 export function createVisionRuntime({ video, onTips, onStatus = () => {}, onFrame = () => {}, onReport, onTiles }: VisionRuntimeOptions): VisionRuntime {

@@ -52,7 +52,7 @@ export interface RunOptions {
   framing?: ModelInputFraming;
 }
 
-const LITERT_WASM_PATH = '/wasm/';
+const LITERT_WASM_PATH = `${import.meta.env?.BASE_URL ?? '/'}wasm/`;
 
 // Cap on threads used by the WASM CPU backend during inference. LiteRT otherwise
 // defaults to navigator.hardwareConcurrency (e.g. 32 on a 16c/32t desktop), and

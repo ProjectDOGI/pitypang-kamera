@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server/dev.ts",
+    "build:proba": "vite build -c vite.proba.config.ts",
     "build": "vite build && tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.node.json --noEmit && node scripts/third-party-notices.mjs --client-only dist/client/THIRD-PARTY-NOTICES.txt",
     "start": "node --import tsx src/server/start.ts",
     "test": "vitest run",
