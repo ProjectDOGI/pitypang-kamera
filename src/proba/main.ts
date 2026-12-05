@@ -1,5 +1,6 @@
 // Pitypang próbaoldal: egy telefon, egy kamera, szerver nélkül.
 
+import { loadSettings } from '../client/lib/scorerStorage';
 import type { Rotation } from '../client/vision/rotate';
 import { createVisionRuntime, type FrameInfo } from '../client/vision/visionRuntime';
 import { boardToNormalized, invertMatrix3x3 } from '../shared/vision/homography';
@@ -217,13 +218,20 @@ async function startCamera(deviceId?: string) {
   const startButton = $<HTMLButtonElement>('start');
   startButton.disabled = true;
   try {
+    let back: string | undefined;
     if (!deviceId) {
       // Engedélykérés; a kamerák neve csak utána látszik.
       const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      back = probe.getVideoTracks()[0]?.getSettings().deviceId;
       probe.getTracks().forEach((t) => t.stop());
     }
     const cameras = await runtime.listCameras();
-    const chosen = cameras.find((c) => c.deviceId === deviceId) ?? runtime.preferredCamera(cameras);
+    // Sorrend: a most választott, a legutóbb használt, a telefon hátlapi kamerája.
+    const saved = loadSettings().camera;
+    const chosen = cameras.find((c) => c.deviceId === deviceId)
+      ?? cameras.find((c) => c.label === saved)
+      ?? cameras.find((c) => c.deviceId === back)
+      ?? runtime.preferredCamera(cameras);
     if (!chosen) throw new Error('Nem találtam kamerát.');
     $('camera').replaceChildren(...cameras.map((c, i) =>
       new Option(c.label || `Kamera ${i + 1}`, c.deviceId, false, c.deviceId === chosen.deviceId)));
