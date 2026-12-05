@@ -1,5 +1,6 @@
 // Pitypang próbaoldal: egy telefon, egy kamera, szerver nélkül.
 
+import type { Rotation } from '../client/vision/rotate';
 import { createVisionRuntime, type FrameInfo } from '../client/vision/visionRuntime';
 import { boardToNormalized, invertMatrix3x3 } from '../shared/vision/homography';
 import { sliderValueToLensK1 } from '../shared/vision/lensDistortion';
@@ -20,6 +21,7 @@ let sampleIds: number[] = [];
 let editing: number | 'new' | null = null;
 let multiplier = 'S';
 let recording = false;
+let rotation: Rotation = 0;
 
 const statistics = { nyilak: 0, kameraJo: 0, javitott: 0, valasztott: 0, kezi: 0, drotKerdes: 0, takarasKerdes: 0, korok: 0 };
 
@@ -65,11 +67,11 @@ async function record(frame: FrameInfo, added: Dart[], event: 'nyil' | 'takaras'
   const lens = runtime.lensCalibration;
   const keypoints = frame.keypoints.filter((k) => k[2] >= WEAK_TIP);
   const dartIds = added.map((d) => d.id);
-  const picture = boardImage(video, homography, lens);
+  const picture = boardImage(video, homography, lens, rotation);
   try {
     const image = await picture;
     if (!image) return;
-    const id = await addSample({ time: new Date().toISOString(), event, dartIds, keypoints, homography, lens, image });
+    const id = await addSample({ time: new Date().toISOString(), event, dartIds, keypoints, homography, lens, rotation, image });
     sampleIds.push(id as number);
     await updateCount();
   } catch {
@@ -199,6 +201,18 @@ async function updateCount() {
   try { $('count').textContent = String(await countSamples()); } catch { /* privát mód */ }
 }
 
+// A forgatást kameránként megjegyezzük, hogy ne kelljen újra beállítani.
+const rotationKey = () => `pitypang-forgatas:${runtime.camera.label}`;
+
+function setRotation(value: Rotation) {
+  rotation = value;
+  runtime.setRotation(value);
+  // Az előnézet is fordul, így a rávetített vonalak a helyükön maradnak.
+  video.style.transform = `rotate(${value}deg)`;
+  $('rotate').textContent = `Kép forgatása (${value}°)`;
+  draw(null);
+}
+
 async function startCamera(deviceId?: string) {
   const startButton = $<HTMLButtonElement>('start');
   startButton.disabled = true;
@@ -215,7 +229,11 @@ async function startCamera(deviceId?: string) {
       new Option(c.label || `Kamera ${i + 1}`, c.deviceId, false, c.deviceId === chosen.deviceId)));
     await runtime.start(chosen.deviceId);
     startButton.hidden = true;
-    status('Fut. Irányítsd a táblára, hogy az egész tábla a négyzetben legyen.');
+    let saved = 0;
+    try { saved = Number(localStorage.getItem(rotationKey())) || 0; } catch { /* letiltott tárhely */ }
+    setRotation(([90, 180, 270].includes(saved) ? saved : 0) as Rotation);
+    $('rotateRow').hidden = false;
+    status('Fut. Az egész tábla legyen a négyzetben, a 20-as felül.');
     setupZoom();
     void navigator.wakeLock?.request('screen').catch(() => {});
     void runtime.infer();
@@ -239,6 +257,17 @@ function setupZoom() {
 }
 
 $('start').addEventListener('click', () => void startCamera());
+$('rotate').addEventListener('click', () => {
+  // Menet közbeni forgatásnál a bent lévő nyilak helye érvénytelen, ezért a kör újraindul.
+  if (visit.darts.length && !confirm('A forgatás törli a mostani kört. Mehet?')) return;
+  setRotation(((rotation + 90) % 360) as Rotation);
+  try { localStorage.setItem(rotationKey(), String(rotation)); } catch { /* letiltott tárhely */ }
+  visit.reset();
+  sampleIds = [];
+  closeKeypad();
+  render();
+  void runtime.infer();
+});
 $('camera').addEventListener('change', (e) => void startCamera((e.target as HTMLSelectElement).value));
 $('zoom').addEventListener('change', (e) => {
   void runtime.camera.applyZoom(Number((e.target as HTMLInputElement).value)).then(() => runtime.infer());

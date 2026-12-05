@@ -28,7 +28,7 @@ required.
 > models (LLMs). The AI model, scoring pipeline, and stack architecture were designed manually.
 > The training data was collected and labeled by hand.
 >
-> **Próbaoldal (`src/proba/`, 2026-12-05):** egy telefon, egy kamera, szerver nélkül. Pontozás kézi javítással, kérdés drótközeli és takart nyílnál, kapcsolható képmentés (alapból ki) ZIP-letöltéssel. Build: `npm run build:proba` → `dist/proba/`. A modell- és WASM-útvonal a Vite `BASE_URL`-jét követi. A takarási becslés még nincs valódi táblán mérve.
+> **Próbaoldal (`src/proba/`, 2026-12-05):** egy telefon, egy kamera, szerver nélkül. Pontozás kézi javítással, kérdés drótközeli és takart nyílnál, kapcsolható képmentés (alapból ki) ZIP-letöltéssel. Build: `npm run build:proba` → `dist/proba/`. A modell- és WASM-útvonal a Vite `BASE_URL`-jét követi. A takarási becslés még nincs valódi táblán mérve. Elforgatott kamera: 0/90/180/270°, kameránként mentve (`src/client/vision/rotate.ts`).
 
 ## Your first game
 

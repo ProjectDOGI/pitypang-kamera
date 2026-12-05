@@ -24,6 +24,7 @@ import { stillSize } from '../lib/appConfig';
 import { captureCrop, createVideoDestinationCache, frameGeometry, regionToCrop, type Capture, type CropRect } from './stillCapture';
 import { createVirtualCamera, grabFrame, releaseCanvas } from './videoCamera';
 import { createBoardMask } from './boardMask';
+import { rotatedFrame, type Rotation } from './rotate';
 import { publishedBoardGeometry, type BoardGeometry } from '../../shared/vision/feedGeometry';
 
 export type VisionStatus = {
@@ -72,6 +73,8 @@ export interface VisionRuntime {
   stop: () => Promise<void>;
   unload: () => Promise<void>;
   setModel: (key: string) => void;
+  /** Elforgatott kamera: csak a felismerés kapja forgatva; a táblahely a forgatott képre vonatkozik. */
+  setRotation: (rotation: Rotation) => void;
   setLensCalibration: (value: number) => void;
   readonly lensCalibration: number;
   setThresholds: (thresholds: { board?: number; tip?: number }) => void;
@@ -132,6 +135,7 @@ export function createVisionRuntime({ video, onTips, onStatus = () => {}, onFram
   let model: ModelRunner | null = null;
   let modelKey = 's_960';
   let lensCalibration = 0;
+  let rotation: Rotation = 0;
   let boardThreshold = DEFAULT_BOARD_THRESHOLD;
   let tipThreshold = DEFAULT_TIP_THRESHOLD;
   let busy = false;
@@ -272,7 +276,7 @@ export function createVisionRuntime({ video, onTips, onStatus = () => {}, onFram
     try {
       const runner = await ensureModel();
       captureInputFrame();
-      const { outputs, preprocessMode } = await runner.run(video, inputSize(), { forceCpuPreprocessing });
+      const { outputs, preprocessMode } = await runner.run(rotatedFrame(video, rotation), inputSize(), { forceCpuPreprocessing });
       // The camera stopped or switched while this ran. The frame was the old session's, and so is
       // everything read from it: where the board was, and which darts were in it.
       if (session !== cameraSession) return [];
@@ -443,6 +447,11 @@ export function createVisionRuntime({ video, onTips, onStatus = () => {}, onFram
     // camera join mid-visit with nothing to reconcile.
 
     setModel(key: string) { if (MODELS[key] && key !== modelKey) { modelKey = key; model = null; } },
+    setRotation(value: Rotation) {
+      if (value === rotation) return;
+      rotation = value;
+      forgetBoard();
+    },
     setLensCalibration(value: number) { lensCalibration = Number(value) || 0; },
     get lensCalibration() { return lensCalibration; },
     setThresholds({ board, tip }: { board?: number; tip?: number }) {

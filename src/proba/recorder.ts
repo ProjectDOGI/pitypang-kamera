@@ -3,6 +3,7 @@
 
 import { boardOutline } from '../client/vision/boardMask';
 import { getCenterSquareCrop } from '../client/vision/frame';
+import { rotatedFrame, type Rotation } from '../client/vision/rotate';
 import type { Keypoint, Matrix3x3 } from '../shared/vision/types';
 import type { Dart } from './visit';
 import { zip } from './zip';
@@ -18,6 +19,7 @@ export interface Sample {
   keypoints: Keypoint[];
   homography: Matrix3x3;
   lens: number;
+  rotation: number;
   /** A kör végleges eredménye a lezáráskor. */
   visit?: { label: string; source: string; cameraLabel?: string; thisFrame: boolean }[];
   confirmedBy?: 'gomb' | 'kiveves';
@@ -25,7 +27,7 @@ export interface Sample {
 }
 
 /** A modell bemeneti négyzete, a táblán kívül kitakarva. Azonnal rajzol, hogy a képkocka ne csússzon el. */
-export function boardImage(video: HTMLVideoElement, homography: Matrix3x3, lens: number): Promise<Blob | null> {
+export function boardImage(video: HTMLVideoElement, homography: Matrix3x3, lens: number, rotation: Rotation): Promise<Blob | null> {
   const outline = boardOutline({ homography, lensCalibration: lens });
   if (!outline) return Promise.resolve(null);
   const canvas = document.createElement('canvas');
@@ -37,8 +39,9 @@ export function boardImage(video: HTMLVideoElement, homography: Matrix3x3, lens:
   for (let i = 0; i < outline.length; i += 2) ctx.lineTo(outline[i] * SIZE, outline[i + 1] * SIZE);
   ctx.closePath();
   ctx.clip();
-  const { cropX, cropY, cropSize } = getCenterSquareCrop(video);
-  ctx.drawImage(video, cropX, cropY, cropSize, cropSize, 0, 0, SIZE, SIZE);
+  const source = rotatedFrame(video, rotation);
+  const { cropX, cropY, cropSize } = getCenterSquareCrop(source);
+  ctx.drawImage(source, cropX, cropY, cropSize, cropSize, 0, 0, SIZE, SIZE);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
 }
 
