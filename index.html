@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Pitypang kamera – próba</title>
-  <script type="module" crossorigin src="/pitypang-kamera/assets/index-xJO_MNSB.js"></script>
-  <link rel="stylesheet" crossorigin href="/pitypang-kamera/assets/index-rDIfxx7V.css">
+  <script type="module" crossorigin src="/pitypang-kamera/assets/index-CRR2RrOG.js"></script>
+  <link rel="stylesheet" crossorigin href="/pitypang-kamera/assets/index-B7IC0D3x.css">
 </head>
 <body>
   <h1>Pitypang kamera <small>próbaváltozat</small></h1>
@@ -18,6 +18,7 @@
   <p id="status" role="status">Nyomd meg a Kamera indítása gombot.</p>
   <button id="start" class="primary">Kamera indítása</button>
   <div id="rotateRow" hidden>
+    <label>Kamera <select id="camera"></select></label>
     <div class="row"><button id="rotate">Kép forgatása (0°)</button></div>
     <p class="hint">Fontos: addig forgasd, amíg a képen a 20-as van felül. Fejjel lefelé hibás mezőket írna be.</p>
   </div>
@@ -53,7 +54,6 @@
 
   <details>
     <summary>Beállítások</summary>
-    <label>Kamera <select id="camera"></select></label>
     <label>Nagyítás <input id="zoom" type="range" disabled></label>
     <label>Modell
       <select id="model">
