@@ -227,9 +227,9 @@ async function startCamera(deviceId?: string) {
     }
     const cameras = await runtime.listCameras();
     // Sorrend: a most választott, a legutóbb használt, a telefon hátlapi kamerája.
-    const saved = loadSettings().camera;
+    const lastUsed = loadSettings().camera;
     const chosen = cameras.find((c) => c.deviceId === deviceId)
-      ?? cameras.find((c) => c.label === saved)
+      ?? cameras.find((c) => c.label === lastUsed)
       ?? cameras.find((c) => c.deviceId === back)
       ?? runtime.preferredCamera(cameras);
     if (!chosen) throw new Error('Nem találtam kamerát.');
