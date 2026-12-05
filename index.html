@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pitypang kamera – próba</title>
+  <script type="module" crossorigin src="/pitypang-kamera/assets/index-xJO_MNSB.js"></script>
+  <link rel="stylesheet" crossorigin href="/pitypang-kamera/assets/index-rDIfxx7V.css">
+</head>
+<body>
+  <h1>Pitypang kamera <small>próbaváltozat</small></h1>
+
+  <div class="view">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay" width="600" height="600"></canvas>
+  </div>
+  <p id="status" role="status">Nyomd meg a Kamera indítása gombot.</p>
+  <button id="start" class="primary">Kamera indítása</button>
+  <div id="rotateRow" hidden>
+    <div class="row"><button id="rotate">Kép forgatása (0°)</button></div>
+    <p class="hint">Fontos: addig forgasd, amíg a képen a 20-as van felül. Fejjel lefelé hibás mezőket írna be.</p>
+  </div>
+
+  <section id="question" hidden>
+    <p id="questionText"></p>
+    <div id="questionOptions" class="row"></div>
+  </section>
+
+  <div id="darts" class="row"></div>
+  <p class="sum">Kör: <b id="sum">0</b> · Összes: <b id="total">0</b></p>
+  <div class="row">
+    <button id="close" class="primary">Kör kész</button>
+    <button id="reset">Nullázás</button>
+  </div>
+
+  <section id="keypad" hidden>
+    <p id="keypadTitle"></p>
+    <div class="row" id="multipliers">
+      <button data-m="S" aria-pressed="true">Szimpla</button>
+      <button data-m="D" aria-pressed="false">Dupla</button>
+      <button data-m="T" aria-pressed="false">Tripla</button>
+    </div>
+    <div id="numbers" class="grid"></div>
+    <div class="row">
+      <button data-label="SB">25</button>
+      <button data-label="DB">Bull</button>
+      <button data-label="miss">Mellé</button>
+      <button id="remove">Törlés</button>
+      <button id="cancel">Mégse</button>
+    </div>
+  </section>
+
+  <details>
+    <summary>Beállítások</summary>
+    <label>Kamera <select id="camera"></select></label>
+    <label>Nagyítás <input id="zoom" type="range" disabled></label>
+    <label>Modell
+      <select id="model">
+        <option value="s_960">Gyorsabb (960)</option>
+        <option value="s_1280">Pontosabb (1280)</option>
+      </select>
+    </label>
+    <label>Lencsekorrekció <input id="lens" type="range" min="-100" max="100" value="0"> <span id="lensValue">0</span></label>
+    <label>Drót melletti kérdezés
+      <select id="ask">
+        <option value="0">Soha</option>
+        <option value="1.5" selected>Keveset (1,5 mm)</option>
+        <option value="3">Sokat (3 mm)</option>
+      </select>
+    </label>
+  </details>
+
+  <details open>
+    <summary>Tanítás és mérés</summary>
+    <label class="check"><input id="record" type="checkbox"> Segítem a tanítást (képmentés erre a telefonra)</label>
+    <p class="hint">Csak a tábla köre mentődik, azon kívül minden fekete. Szólj a játékosoknak, és ne legyen kéz vagy arc a tábla előtt.</p>
+    <p id="stats"></p>
+    <div class="row">
+      <button id="export">Letöltés (<span id="count">0</span> kép)</button>
+      <button id="wipe">Képek törlése</button>
+    </div>
+  </details>
+
+  <footer>
+    Az <a href="https://github.com/Instadarts/instadarts" rel="noreferrer">InstaDarts</a> alapján, GNU AGPL-3.0.
+    <a href="https://github.com/ProjectDOGI/pitypang-kamera" rel="noreferrer">Forráskód</a> · <a href="./LICENSE">Licenc</a> · <a href="./THIRD-PARTY-NOTICES.txt">Felhasznált csomagok</a>.
+  </footer>
+</body>
+</html>
